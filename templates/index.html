@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LocalBiz Connect Pro - Smart Lead Generation</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <script src="https://maps.googleapis.com/maps/api/js?key={{ google_api_key }}&libraries=places&callback=initAutocomplete" async defer></script>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <h1 class="logo">🚀 LocalBiz Connect Pro</h1>
+                <p class="tagline">Smart Lead Generation with AI-Powered Website Analysis</p>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container">
+            
+            <!-- Search Section -->
+            <section class="search-section card">
+                <h2>🔍 Find Local Businesses</h2>
+                
+                <form id="searchForm" class="search-form">
+                    <div class="form-group">
+                        <label for="location">📍 Location <span class="autocomplete-hint">(Suggestions optional • Press Esc to dismiss)</span></label>
+                        <input 
+                            type="text" 
+                            id="location" 
+                            placeholder="Type any city name, e.g., Taunton, UK"
+                            required
+                            autocomplete="off"
+                        >
+                        <small class="input-help">💡 Tip: You can type freely or select from suggestions</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Business Types</label>
+                        <div class="checkbox-grid" id="businessTypes">
+                            <label><input type="checkbox" value="restaurant"> Restaurants</label>
+                            <label><input type="checkbox" value="cafe"> Cafes</label>
+                            <label><input type="checkbox" value="bar"> Bars</label>
+                            <label><input type="checkbox" value="plumber"> Plumbers</label>
+                            <label><input type="checkbox" value="electrician"> Electricians</label>
+                            <label><input type="checkbox" value="dentist"> Dentists</label>
+                            <label><input type="checkbox" value="lawyer"> Lawyers</label>
+                            <label><input type="checkbox" value="accountant"> Accountants</label>
+                            <label><input type="checkbox" value="hair_salon"> Hair Salons</label>
+                            <label><input type="checkbox" value="florist"> Florists</label>
+                            <label><input type="checkbox" value="bakery"> Bakeries</label>
+                            <label><input type="checkbox" value="general" checked> All Types</label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="autoAnalyze" checked>
+                            Automatically analyze websites
+                        </label>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" id="searchBtn">
+                        <span class="btn-text">Search & Analyze</span>
+                        <span class="btn-loader" style="display: none;">🔄 Searching...</span>
+                    </button>
+                </form>
+
+                <div id="searchStatus" class="status-message"></div>
+            </section>
+
+            <!-- Statistics Section -->
+            <section class="stats-section" id="statsSection" style="display: none;">
+                <div class="stat-card">
+                    <div class="stat-value" id="statTotal">0</div>
+                    <div class="stat-label">Total Businesses</div>
+                </div>
+                <div class="stat-card stat-danger">
+                    <div class="stat-value" id="statNoWebsite">0</div>
+                    <div class="stat-label">No Website</div>
+                </div>
+                <div class="stat-card stat-warning">
+                    <div class="stat-value" id="statOutdated">0</div>
+                    <div class="stat-label">Outdated</div>
+                </div>
+                <div class="stat-card stat-success">
+                    <div class="stat-value" id="statModern">0</div>
+                    <div class="stat-label">Modern</div>
+                </div>
+            </section>
+
+            <!-- Filter Section -->
+            <section class="filter-section" id="filterSection" style="display: none;">
+                <h3>Filter Results</h3>
+                <div class="filter-buttons">
+                    <button class="filter-btn active" data-filter="all">All</button>
+                    <button class="filter-btn" data-filter="No Website">No Website</button>
+                    <button class="filter-btn" data-filter="Outdated">Outdated</button>
+                    <button class="filter-btn" data-filter="Slightly Outdated">Slightly Outdated</button>
+                    <button class="filter-btn" data-filter="Modern">Modern</button>
+                    <button class="filter-btn" data-filter="Inaccessible">Inaccessible</button>
+                </div>
+            </section>
+
+            <!-- Results Section -->
+            <section class="results-section" id="resultsSection" style="display: none;">
+                <h2>📊 Results</h2>
+                <div id="businessList" class="business-list"></div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Email Modal -->
+    <div id="emailModal" class="modal">
+        <div class="modal-content">
+            <span class="modal-close">&times;</span>
+            <h2>📧 Generated Email</h2>
+            <div id="emailContent" class="email-preview">
+                <div class="email-header">
+                    <strong>Subject:</strong> <span id="emailSubject"></span>
+                </div>
+                <div class="email-body">
+                    <pre id="emailBody"></pre>
+                </div>
+                <div class="email-actions">
+                    <button class="btn btn-primary" id="copyEmailBtn">Copy to Clipboard</button>
+                    <button class="btn btn-secondary" id="closeModalBtn">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>Built by Ilya Movshin | LocalBiz Connect Pro © 2025</p>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
+
