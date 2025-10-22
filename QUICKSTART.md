@@ -56,9 +56,10 @@ Visit: **http://localhost:5000**
 ## 🎯 Quick Usage
 
 1. **Enter a location** 
-   - Start typing in the location field (e.g., "Taunton", "London", "Manchester")
-   - 🎯 **Autocomplete suggestions** will appear as you type
-   - Select a suggestion to ensure correct format
+   - Type any city name in the location field (e.g., "Taunton, UK", "London", "Manchester")
+   - 🎯 **Optional:** Check "Enable suggestions" for autocomplete
+   - Without autocomplete: Type freely and press Enter
+   - With autocomplete: Select from dropdown suggestions for perfect formatting
 2. **Select business types** (restaurants, plumbers, dentists, etc.)
 3. **Click "Search & Analyze"**
 4. **Wait** while the app:
@@ -102,11 +103,15 @@ The app automatically customizes emails based on:
 - Check that API key is correctly pasted
 - No spaces or quotes around the key
 
-### Location autocomplete not appearing
+### Location autocomplete shows exclamation mark or doesn't work
+- **Most common fix:** Enable **Maps JavaScript API** in Google Cloud Console
 - Check browser console for errors (F12)
-- Ensure your API key has **Places API** enabled in Google Cloud Console
-- Try refreshing the page
-- If still not working, you can type locations manually (e.g., "London, UK")
+- Ensure all 3 APIs are enabled:
+  - ✅ Places API
+  - ✅ Geocoding API
+  - ✅ Maps JavaScript API (often forgotten!)
+- See **TROUBLESHOOTING_API.md** for detailed troubleshooting guide
+- **Workaround:** Leave "Enable suggestions" unchecked and type location manually
 
 ### "No businesses found"
 - Try a more common location (city name)

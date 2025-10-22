@@ -416,51 +416,151 @@ function escapeHtml(text) {
 /**
  * Initialize Google Places Autocomplete
  * This function is called when the Google Maps API loads
+ * Autocomplete is OFF by default and only enabled when user checks the box
  */
 function initAutocomplete() {
     const locationInput = document.getElementById('location');
+    const enableAutocompleteCheckbox = document.getElementById('enableAutocomplete');
     
-    if (!locationInput || !google || !google.maps || !google.maps.places) {
-        console.warn('Google Maps API not loaded properly');
+    // Check if Google Maps API is available
+    if (!google || !google.maps || !google.maps.places) {
+        console.error('❌ Google Maps API not loaded');
+        showAutocompleteError('Google Maps API not available. Check your API key.');
+        if (enableAutocompleteCheckbox) {
+            enableAutocompleteCheckbox.disabled = true;
+        }
         return;
     }
     
-    // Create autocomplete with relaxed settings
+    if (!locationInput) {
+        console.error('❌ Location input not found');
+        return;
+    }
+    
+    console.log('✅ Google Maps API loaded successfully');
+    
+    // Autocomplete options
     const options = {
         types: ['(cities)'],  // Only cities and localities
         fields: ['formatted_address', 'geometry', 'name']
     };
     
-    autocomplete = new google.maps.places.Autocomplete(locationInput, options);
-    
-    // Don't prevent form submission if user doesn't select from dropdown
-    google.maps.event.addDomListener(locationInput, 'keydown', function(e) {
-        if (e.keyCode === 13) {  // Enter key
-            // Prevent autocomplete from blocking form submission
-            if (e.preventDefault) {
-                e.preventDefault();
-            }
-            
-            // Let the form submit naturally
-            const form = locationInput.closest('form');
-            if (form) {
-                // Small delay to allow any autocomplete selection to complete
-                setTimeout(() => {
-                    form.dispatchEvent(new Event('submit', { cancelable: true }));
-                }, 100);
+    // Function to enable autocomplete
+    function enableAutocomplete() {
+        if (!autocomplete) {
+            try {
+                autocomplete = new google.maps.places.Autocomplete(locationInput, options);
+                
+                // Listen for place selection
+                autocomplete.addListener('place_changed', () => {
+                    const place = autocomplete.getPlace();
+                    if (place && place.formatted_address) {
+                        locationInput.value = place.formatted_address;
+                        console.log('✅ Selected from autocomplete:', place.formatted_address);
+                        hideAutocompleteError();
+                    }
+                });
+                
+                console.log('✅ Autocomplete enabled');
+                hideAutocompleteError();
+            } catch (error) {
+                console.error('❌ Error enabling autocomplete:', error);
+                showAutocompleteError('Could not enable autocomplete: ' + error.message);
+                enableAutocompleteCheckbox.checked = false;
             }
         }
-    });
+    }
     
-    // Listen for place selection (optional)
-    autocomplete.addListener('place_changed', () => {
-        const place = autocomplete.getPlace();
-        if (place && place.formatted_address) {
-            locationInput.value = place.formatted_address;
-            console.log('✅ Selected from autocomplete:', place.formatted_address);
+    // Function to disable autocomplete
+    function disableAutocomplete() {
+        if (autocomplete) {
+            try {
+                // Unbind autocomplete from input
+                google.maps.event.clearInstanceListeners(locationInput);
+                autocomplete = null;
+                console.log('❌ Autocomplete disabled');
+                hideAutocompleteError();
+            } catch (error) {
+                console.error('Error disabling autocomplete:', error);
+            }
         }
-    });
+    }
+    
+    // Toggle autocomplete based on checkbox
+    if (enableAutocompleteCheckbox) {
+        enableAutocompleteCheckbox.addEventListener('change', (e) => {
+            if (e.target.checked) {
+                enableAutocomplete();
+            } else {
+                disableAutocomplete();
+            }
+        });
+        
+        // Start with autocomplete disabled (checkbox unchecked by default)
+        // User has full control to type freely
+    }
 }
+
+/**
+ * Show autocomplete error message
+ */
+function showAutocompleteError(message) {
+    let errorDiv = document.getElementById('autocomplete-error');
+    if (!errorDiv) {
+        errorDiv = document.createElement('div');
+        errorDiv.id = 'autocomplete-error';
+        errorDiv.className = 'autocomplete-error';
+        const locationWrapper = document.querySelector('.location-input-wrapper');
+        if (locationWrapper) {
+            locationWrapper.parentNode.insertBefore(errorDiv, locationWrapper.nextSibling);
+        }
+    }
+    
+    // Enhanced error message with helpful instructions
+    errorDiv.innerHTML = `
+        <strong>⚠️ ${message}</strong><br>
+        <small>
+            <strong>Most likely fix:</strong> Enable "Maps JavaScript API" in 
+            <a href="https://console.cloud.google.com/apis/library" target="_blank">Google Cloud Console</a>
+            <br>
+            📖 See TROUBLESHOOTING_API.md for detailed help
+            <br>
+            💡 <strong>Don't worry:</strong> You can still use the app - just type your location manually without checking "Enable suggestions"
+        </small>
+    `;
+    errorDiv.style.display = 'block';
+}
+
+/**
+ * Hide autocomplete error message
+ */
+function hideAutocompleteError() {
+    const errorDiv = document.getElementById('autocomplete-error');
+    if (errorDiv) {
+        errorDiv.style.display = 'none';
+    }
+}
+
+/**
+ * Handle Google Maps API load error
+ */
+function handleGoogleMapsError() {
+    console.error('❌ Google Maps API failed to load');
+    showAutocompleteError('Google Maps API failed to load. Please check your API key and make sure Maps JavaScript API is enabled.');
+    
+    const enableAutocompleteCheckbox = document.getElementById('enableAutocomplete');
+    if (enableAutocompleteCheckbox) {
+        enableAutocompleteCheckbox.disabled = true;
+        const label = enableAutocompleteCheckbox.parentElement;
+        if (label) {
+            label.style.opacity = '0.5';
+            label.title = 'Autocomplete unavailable - API error';
+        }
+    }
+}
+
+// Make functions globally available
+window.handleGoogleMapsError = handleGoogleMapsError;
 
 // Make initAutocomplete globally available for Google Maps callback
 window.initAutocomplete = initAutocomplete;

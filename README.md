@@ -22,23 +22,15 @@ An intelligent lead generation tool that finds local businesses, analyzes their 
 - HTML5/CSS3/JavaScript
 - Modern responsive design
 
-## Setup
-
-### 1. Install Dependencies
-
-```bash
-pip install -r requirements.txt
-```
-
-### 2. Configure API Keys
-
-Create a `.env` file in the project root:
-
-```
-GOOGLE_MAPS_API_KEY=your_api_key_here
-```
 
 Get your API key from: https://console.cloud.google.com/apis/credentials
+
+**Important:** Enable these 3 APIs in Google Cloud Console:
+- Places API
+- Geocoding API  
+- Maps JavaScript API
+
+See `TROUBLESHOOTING_API.md` if you have issues with autocomplete.
 
 ### 3. Run the Application
 
@@ -50,12 +42,6 @@ The app will run on `http://localhost:5000`
 
 ## Usage
 
-1. Open the dashboard at `http://localhost:5000`
-2. Enter a location - type freely or use autocomplete suggestions (e.g., "Taunton, UK")
-3. Select business types (restaurants, plumbers, etc.)
-4. Click "Search & Analyze"
-5. View results with health scores and email drafts
-6. Filter by status (No Website, Outdated, Modern)
 
 ## Website Health Scoring
 
@@ -75,36 +61,8 @@ The system analyzes websites based on:
 
 ## Project Structure
 
-```
-job-finder/
-├── app.py                 # Main Flask application
-├── database.py            # Database models & operations
-├── places_api.py          # Google Places integration
-├── website_checker.py     # Website health analysis
-├── email_generator.py     # Email template engine
-├── static/
-│   ├── styles.css        # Frontend styles
-│   └── app.js            # Frontend logic
-├── templates/
-│   └── index.html        # Main dashboard
-├── requirements.txt       # Python dependencies
-└── README.md             # This file
-```
-
-## API Endpoints
-
-- `GET /` - Main dashboard
-- `POST /api/search` - Search businesses by location
-- `GET /api/businesses` - Get all stored businesses
-- `POST /api/analyze/<business_id>` - Analyze website health
-- `GET /api/email/<business_id>` - Generate email draft
 
 ## Author
 
-**Ilya Movshin**
-Student passionate about IT and helping local businesses grow online.
-
-## License
-
-MIT License
+xele0n
 

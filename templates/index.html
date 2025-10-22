@@ -5,7 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>LocalBiz Connect Pro - Smart Lead Generation</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
-    <script src="https://maps.googleapis.com/maps/api/js?key={{ google_api_key }}&libraries=places&callback=initAutocomplete" async defer></script>
+    <script>
+        // Handle Google Maps API errors
+        function gm_authFailure() {
+            console.error('Google Maps authentication failed');
+            if (typeof handleGoogleMapsError === 'function') {
+                handleGoogleMapsError();
+            }
+        }
+    </script>
+    <script src="https://maps.googleapis.com/maps/api/js?key={{ google_api_key }}&libraries=places&callback=initAutocomplete" async defer onerror="handleGoogleMapsError()"></script>
 </head>
 <body>
     <!-- Header -->
@@ -28,15 +37,21 @@
                 
                 <form id="searchForm" class="search-form">
                     <div class="form-group">
-                        <label for="location">📍 Location <span class="autocomplete-hint">(Suggestions optional • Press Esc to dismiss)</span></label>
-                        <input 
-                            type="text" 
-                            id="location" 
-                            placeholder="Type any city name, e.g., Taunton, UK"
-                            required
-                            autocomplete="off"
-                        >
-                        <small class="input-help">💡 Tip: You can type freely or select from suggestions</small>
+                        <label for="location">📍 Location</label>
+                        <div class="location-input-wrapper">
+                            <input 
+                                type="text" 
+                                id="location" 
+                                placeholder="Type any city name, e.g., Taunton, UK"
+                                required
+                                autocomplete="off"
+                            >
+                            <label class="autocomplete-toggle">
+                                <input type="checkbox" id="enableAutocomplete">
+                                <span>Enable suggestions</span>
+                            </label>
+                        </div>
+                        <small class="input-help">💡 Tip: Check "Enable suggestions" for location autocomplete, or type freely</small>
                     </div>
 
                     <div class="form-group">
